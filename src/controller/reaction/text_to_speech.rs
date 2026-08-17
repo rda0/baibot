@@ -26,7 +26,7 @@ pub(super) async fn handle(
     let response_type = if message_context.thread_info().is_thread_root_only() {
         MessageResponseType::Reply(reacted_to_event_id.clone())
     } else {
-        MessageResponseType::InThread(message_context.thread_info().clone())
+        MessageResponseType::Reply(message_context.thread_info().root_event_id.clone())
     };
 
     if !is_allowed_to_tts_for_event(

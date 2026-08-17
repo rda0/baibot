@@ -18,7 +18,7 @@ pub async fn handle_image(
     message_context: &MessageContext,
     original_prompt: &str,
 ) -> anyhow::Result<()> {
-    let response_type = MessageResponseType::InThread(message_context.thread_info().clone());
+    let response_type = MessageResponseType::Reply(message_context.thread_info().root_event_id.clone());
 
     let Some(agent) = get_effective_agent_for_purpose_or_complain(
         bot,

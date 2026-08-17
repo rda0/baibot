@@ -58,7 +58,7 @@ pub async fn dispatch_controller(
                 .send_error_markdown_no_fail(
                     message_context.room(),
                     message,
-                    MessageResponseType::InThread(thread_info.clone()),
+                    MessageResponseType::Reply(thread_info.root_event_id.clone()),
                 )
                 .await;
 

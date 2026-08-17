@@ -93,7 +93,7 @@ pub async fn handle(
             SpeechToTextFlowType::TranscribeAndGenerateText => {
                 tracing::debug!("Will be transcribing and possibly generating text..");
                 (
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                     SpeechToTextMessageTypeForNonThreadedOnlyTranscribedMessages::Notice,
                 )
             }
@@ -111,7 +111,7 @@ pub async fn handle(
                     )
                 } else {
                     (
-                        MessageResponseType::InThread(message_context.thread_info().clone()),
+                        MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                         SpeechToTextMessageTypeForNonThreadedOnlyTranscribedMessages::Notice,
                     )
                 }
@@ -181,7 +181,7 @@ pub async fn handle(
             }
 
             // In all other cases, we're dealing with a threaded conversation, so we reply in the thread.
-            _ => MessageResponseType::InThread(message_context.thread_info().clone()),
+            _ => MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
         };
 
         let text_to_speech_eligible_payload = handle_stage_text_generation(
@@ -451,7 +451,8 @@ async fn handle_stage_text_generation(
 
     let conversation = match controller_type {
         // When we're triggered via a reply mention, the context is the whole reply chain upward of the message that triggered us.
-        ChatCompletionControllerType::ReplyMention => {
+        //ChatCompletionControllerType::ReplyMention => {
+        _ => {
             create_llm_conversation_for_matrix_reply_chain(
                 &matrix_link,
                 &bot.room_event_fetcher().clone(),
@@ -463,15 +464,15 @@ async fn handle_stage_text_generation(
         }
 
         // Everything else is happening in a thread, so the context is the whole thread.
-        _ => {
-            create_llm_conversation_for_matrix_thread(
-                &matrix_link,
-                message_context.room(),
-                message_context.thread_info().root_event_id.clone(),
-                &params,
-            )
-            .await
-        }
+        //_ => {
+        //    create_llm_conversation_for_matrix_thread(
+        //        &matrix_link,
+        //        message_context.room(),
+        //        message_context.thread_info().root_event_id.clone(),
+        //        &params,
+        //    )
+        //    .await
+        //}
     };
 
     let conversation = match conversation {
@@ -796,7 +797,7 @@ async fn handle_stage_speech_to_text_actual_transcribing(
     // When sending a bare reply, we'd better annotate the message with a 🦻 reaction instead,
     // to make it clear to users that it's a transcription.
     let (transcribed_text, annotate_message_with_reaction) =
-        if let MessageResponseType::InThread(_) = response_type {
+        if let MessageResponseType::Reply(_) = response_type {
             (
                 create_transcribed_message_text(&speech_to_text_result.text),
                 false,

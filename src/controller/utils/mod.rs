@@ -19,7 +19,7 @@ pub async fn get_text_body_or_complain<'a>(
                 .send_text_markdown_no_fail(
                     message_context.room(),
                     "This command only works with text messages.".to_owned(),
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                 )
                 .await;
 

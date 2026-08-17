@@ -73,7 +73,7 @@ pub async fn handle_room_local(
             .send_error_markdown_no_fail(
                 message_context.room(),
                 &strings::agent::already_exists_see_help(agent_id_prefixless, bot.command_prefix()),
-                MessageResponseType::InThread(message_context.thread_info().clone()),
+                MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
             )
             .await;
 
@@ -186,7 +186,7 @@ pub async fn handle_global(
             .send_error_markdown_no_fail(
                 message_context.room(),
                 &strings::agent::already_exists_see_help(agent_id_prefixless, bot.command_prefix()),
-                MessageResponseType::InThread(message_context.thread_info().clone()),
+                MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
             )
             .await;
 
@@ -256,7 +256,7 @@ async fn send_guide(
         .send_text_markdown_no_fail(
             message_context.room(),
             strings::agent::creation_guide(agent_identifier, provider, &sample_config_pretty_yaml),
-            MessageResponseType::InThread(message_context.thread_info().clone()),
+            MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
         )
         .await;
 
@@ -302,7 +302,7 @@ async fn parse_agent_config_from_message_or_complain(
                 .send_error_markdown_no_fail(
                     message_context.room(),
                     &strings::agent::configuration_not_a_valid_yaml_hashmap(err),
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                 )
                 .await;
 
@@ -326,7 +326,7 @@ async fn parse_agent_config_from_message_or_complain(
                 .send_error_markdown_no_fail(
                     message_context.room(),
                     &strings::provider::invalid_configuration_for_provider(provider, err),
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                 )
                 .await;
 
@@ -346,7 +346,7 @@ async fn try_to_ping_agent_or_complain(
         .send_notice_markdown_no_fail(
             message_context.room(),
             format!("⏳ {}", strings::agent::configuration_agent_will_ping()),
-            MessageResponseType::InThread(message_context.thread_info().clone()),
+            MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
         )
         .await;
 
@@ -366,7 +366,7 @@ async fn try_to_ping_agent_or_complain(
                 .send_notice_markdown_no_fail(
                     message_context.room(),
                     message,
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                 )
                 .await;
 
@@ -377,7 +377,7 @@ async fn try_to_ping_agent_or_complain(
                 .send_error_markdown_no_fail(
                     message_context.room(),
                     &strings::agent::configuration_does_not_result_in_a_working_agent(err),
-                    MessageResponseType::InThread(message_context.thread_info().clone()),
+                    MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
                 )
                 .await;
 
@@ -396,7 +396,7 @@ async fn send_completion_wrap_up(
         .send_success_markdown_no_fail(
             message_context.room(),
             &strings::agent::created(agent_identifier),
-            MessageResponseType::InThread(message_context.thread_info().clone()),
+            MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
         )
         .await;
 
@@ -408,7 +408,7 @@ async fn send_completion_wrap_up(
                 agent_instance,
                 bot.command_prefix(),
             ),
-            MessageResponseType::InThread(message_context.thread_info().clone()),
+            MessageResponseType::Reply(message_context.thread_info().root_event_id.clone()),
         )
         .await;
 }

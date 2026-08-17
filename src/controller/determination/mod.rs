@@ -19,7 +19,7 @@ pub fn determine_controller(
 ) -> ControllerType {
     match &first_thread_message.payload {
         MessagePayload::SynthethicChatCompletionTriggerInThread => {
-            ControllerType::ChatCompletion(ChatCompletionControllerType::ThreadMention)
+            ControllerType::ChatCompletion(ChatCompletionControllerType::ReplyMention)
         }
         MessagePayload::SynthethicChatCompletionTriggerForReply => {
             ControllerType::ChatCompletion(ChatCompletionControllerType::ReplyMention)
